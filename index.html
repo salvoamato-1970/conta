@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Simulatore Array e Cicli C++ — 3ª Informatica</title>
+  <meta name="description" content="Progressive Web App didattica passo-passo per studiare array e cicli for in C++: somma, ricerca sequenziale e conteggio.">
+  <meta name="theme-color" content="#1D4ED8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Array C++">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --bg-page: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border: #CBD5E1;
+      --border-strong: #94A3B8;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --primary: #1D4ED8;
+      --primary-hover: #1E40AF;
+      --primary-soft: #DBEAFE;
+      --accent-green: #15803D;
+      --accent-green-soft: #DCFCE7;
+      --accent-amber: #B45309;
+      --accent-amber-soft: #FEF3C7;
+      --code-bg: #0F172A;
+      --code-text: #F8FAFC;
+      --code-highlight: #1E3A8A;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(12px, 2vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2vw, 20px);
+    }
+
+    .app-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(14px, 2vw, 20px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: clamp(0.88rem, 1.4vw, 0.98rem);
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      border: 1px solid #86EFAC;
+    }
+
+    .badge-status.offline {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border-color: #FCD34D;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--text-main);
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--accent-green);
+      color: #FFFFFF;
+      border-color: var(--accent-green);
+    }
+
+    .btn-success:hover:not(:disabled) { background: #166534; }
+
+    .btn-warning {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border-color: #F59E0B;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 0.86rem;
+    }
+
+    select, input[type="number"] {
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    select:focus, input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(14px, 2vw, 20px);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: clamp(1rem, 1.6vw, 1.15rem);
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .config-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .inline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .array-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .array-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .array-cell {
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 4px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .array-cell.inactive { opacity: 0.35; border-style: dashed; }
+
+    .array-cell.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+    }
+
+    .array-cell.matched {
+      border-color: var(--accent-green);
+      background: var(--accent-green-soft);
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+    }
+
+    .array-cell.not-matched {
+      border-color: #F59E0B;
+      background: var(--accent-amber-soft);
+    }
+
+    .pointer-badge {
+      min-height: 22px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--primary);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      visibility: hidden;
+    }
+
+    .array-cell.active .pointer-badge { visibility: visible; }
+
+    .cell-index {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cell-input {
+      width: 90%;
+      max-width: 72px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+      font-weight: 700;
+      border: 1px solid transparent;
+      background: #FFFFFF;
+      border-radius: 6px;
+      padding: 6px 2px;
+      margin: 4px 0;
+      color: var(--text-main);
+    }
+
+    .cell-input:disabled {
+      background: transparent;
+      color: var(--text-main);
+      opacity: 1;
+    }
+
+    .cell-addr {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .playback-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .narration-box {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border-left: 5px solid var(--primary);
+      color: var(--text-main);
+      font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+      font-weight: 500;
+    }
+
+    .narration-box.success {
+      background: var(--accent-green-soft);
+      border-left-color: var(--accent-green);
+    }
+
+    .narration-box.warning {
+      background: var(--accent-amber-soft);
+      border-left-color: var(--accent-amber);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: clamp(14px, 2vw, 20px);
+    }
+
+    @media (max-width: 980px) {
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .code-container {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      padding: 12px 0;
+      font-family: var(--font-mono);
+      font-size: clamp(0.84rem, 1.35vw, 0.96rem);
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: baseline;
+      padding: 2px 14px;
+      border-left: 4px solid transparent;
+      white-space: pre;
+    }
+
+    .code-line.current {
+      background: var(--code-highlight);
+      border-left-color: #60A5FA;
+      font-weight: 700;
+    }
+
+    .line-num {
+      display: inline-block;
+      width: 28px;
+      color: #64748B;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .kw { color: #93C5FD; }
+    .type { color: #6EE7B7; }
+    .num { color: #FCD34D; }
+    .str { color: #FCA5A5; }
+    .cmt { color: #94A3B8; font-style: italic; }
+
+    .vars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .var-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .var-box.changed {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .var-name {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .var-val {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 290px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-main);
+      position: sticky;
+      top: 0;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr.latest-row {
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-card h2 { margin: 0 0 10px; font-size: 1.25rem; }
+    .modal-card ol { padding-left: 20px; margin: 12px 0 18px; color: var(--text-main); }
+    .modal-card li { margin-bottom: 8px; }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="title-group">
+        <h1>Simulatore Array e Cicli in C++</h1>
+        <p>Classe 3ª Informatica &bull; Esecuzione passo-passo di <strong>Somma</strong>, <strong>Ricerca</strong> e <strong>Conteggio</strong></p>
+      </div>
+      <div class="header-actions">
+        <span id="swBadge" class="badge-status" title="Stato Service Worker Offline">
+          <span class="dot"></span>
+          <span id="swText">PWA Pronta</span>
+        </span>
+        <button type="button" id="btnInstall" class="btn btn-primary btn-sm">Installa App</button>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Configurazione simulazione">
+      <div class="config-bar">
+        <div class="control-group">
+          <label for="algoSelect">1. Algoritmo C++</label>
+          <select id="algoSelect">
+            <option value="somma">Somma degli elementi (Accumulatore)</option>
+            <option value="ricerca_flag">Ricerca sequenziale con flag (trovato)</option>
+            <option value="ricerca_completa">Ricerca sequenziale (scorrimento completo)</option>
+            <option value="conteggio">Conteggio valori con criterio</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="sizeSelect">2. Dimensione logica N</label>
+          <select id="sizeSelect">
+            <option value="5">N = 5 elementi</option>
+            <option value="6" selected>N = 6 elementi</option>
+            <option value="7">N = 7 elementi</option>
+            <option value="8">N = 8 elementi</option>
+            <option value="10">N = 10 elementi</option>
+          </select>
+        </div>
+
+        <div class="control-group" id="paramSearchGroup" style="display:none;">
+          <label for="searchTarget">Valore da cercare (x)</label>
+          <input type="number" id="searchTarget" value="27" min="-999" max="999" style="width: 105px;">
+        </div>
+
+        <div class="control-group" id="paramCountGroup" style="display:none;">
+          <label>Criterio di conteggio</label>
+          <div class="inline-controls">
+            <select id="countMode">
+              <option value="gt">v[i] &gt; k (Maggiore di)</option>
+              <option value="ge">v[i] &gt;= k (Maggiore o uguale)</option>
+              <option value="lt">v[i] &lt; k (Minore di)</option>
+              <option value="le">v[i] &lt;= k (Minore o uguale)</option>
+              <option value="eq">v[i] == k (Uguale a)</option>
+              <option value="even">v[i] % 2 == 0 (Numeri pari)</option>
+              <option value="odd">v[i] % 2 != 0 (Numeri dispari)</option>
+            </select>
+            <input type="number" id="countK" value="15" min="-999" max="999" style="width: 90px;" aria-label="Soglia k">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>3. Dati dell'array</label>
+          <div class="inline-controls">
+            <button type="button" id="btnRandom" class="btn btn-sm">Valori casuali</button>
+            <button type="button" id="btnPreset" class="btn btn-sm">Esempio base</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card array-wrapper" aria-label="Memoria dell'array">
+      <div class="card-title">
+        <span>Memoria centrale: <code>int v[10];</code> (Celle attive: <code>0 .. N-1</code>)</span>
+        <span style="font-size: 0.85rem; font-weight: 500; color: var(--text-muted);">
+          Puoi modificare i numeri nelle celle prima di avviare
+        </span>
+      </div>
+
+      <div id="arrayGrid" class="array-grid"></div>
+
+      <div id="narrationBox" class="narration-box" role="status" aria-live="polite">
+        Premi <strong>Passo Successivo &rarr;</strong> oppure <strong>Avvia Tutto</strong> per iniziare l'esecuzione del codice C++.
+      </div>
+
+      <div class="playback-bar">
+        <div class="playback-buttons">
+          <button type="button" id="btnPrev" class="btn" disabled>&larr; Indietro</button>
+          <button type="button" id="btnNext" class="btn btn-primary">Passo Successivo &rarr;</button>
+          <button type="button" id="btnAuto" class="btn btn-success">Avvia Tutto</button>
+          <button type="button" id="btnReset" class="btn btn-warning">Reset</button>
+        </div>
+
+        <div class="speed-control">
+          <label for="speedRange">Velocità:</label>
+          <input type="range" id="speedRange" min="250" max="1600" step="150" value="850">
+          <span id="speedLabel">0.85s</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card" aria-label="Codice sorgente C++">
+        <div class="card-title">
+          <span>Codice Sorgente C++</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">Riga evidenziata = istruzione corrente</span>
+        </div>
+        <div id="codeViewer" class="code-container"></div>
+      </section>
+
+      <section class="card" aria-label="Variabili e tabella di traccia">
+        <div class="card-title">
+          <span>Stato delle Variabili in Memoria</span>
+        </div>
+        <div id="varsGrid" class="vars-grid"></div>
+
+        <div class="card-title" style="margin-top: 8px;">
+          <span>Trace Table (Tabella di Traccia)</span>
+          <span id="stepCounter" style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">Passo 0</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead id="traceHead"></thead>
+            <tbody id="traceBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle">Installa la PWA sul Dispositivo</h2>
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">
+        Per installare l'applicazione su Android, iOS o PC con icona dedicata e modalità offline:
+      </p>
+      <ol>
+        <li>Apri l'indirizzo <strong>HTTPS</strong> dell'app in <strong>Chrome</strong> (Android/PC) o <strong>Safari</strong> (iPhone/iPad).</li>
+        <li>Tocca il menu del browser (<strong>&#8942;</strong> su Android oppure <strong>Condividi</strong> su iOS).</li>
+        <li>Scegli <strong>"Installa app"</strong> oppure <strong>"Aggiungi a schermata Home"</strong>.</li>
+      </ol>
+      <div class="modal-footer">
+        <button type="button" id="btnModalClose" class="btn btn-primary">Ho capito</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. REGISTRAZIONE SERVICE WORKER & PROMPT INSTALLAZIONE PWA
+      ========================================================= */
+      const swBadge = document.getElementById('swBadge');
+      const swText = document.getElementById('swText');
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then(() => {
+              swBadge.classList.remove('offline');
+              swText.textContent = 'Offline Attivo';
+            })
+            .catch(() => {
+              swBadge.classList.add('offline');
+              swText.textContent = 'SW non attivo';
+            });
+        });
+      } else {
+        swBadge.classList.add('offline');
+        swText.textContent = 'Richiede HTTPS';
+      }
+
+      let deferredPrompt = null;
+      const btnInstall = document.getElementById('btnInstall');
+      const installModal = document.getElementById('installModal');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        btnInstall.textContent = 'Installa App';
+      });
+
+      btnInstall.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            deferredPrompt = null;
+          }
+        } else {
+          installModal.classList.add('open');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        btnInstall.textContent = 'App Installata';
+      });
+
+      document.getElementById('btnModalClose').addEventListener('click', () => {
+        installModal.classList.remove('open');
+      });
+
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) installModal.classList.remove('open');
+      });
+
+      /* =========================================================
+         2. LOGICA DEL SIMULATORE C++
+      ========================================================= */
+      const MAX_CAP = 10;
+      let arrayData = [12, 8, 27, 4, 19, 30, 15, 6, 42, 11];
+      let steps = [];
+      let currentStepIdx = 0;
+      let autoTimer = null;
+
+      const algoSelect = document.getElementById('algoSelect');
+      const sizeSelect = document.getElementById('sizeSelect');
+      const paramSearchGroup = document.getElementById('paramSearchGroup');
+      const searchTarget = document.getElementById('searchTarget');
+      const paramCountGroup = document.getElementById('paramCountGroup');
+      const countMode = document.getElementById('countMode');
+      const countK = document.getElementById('countK');
+      const arrayGrid = document.getElementById('arrayGrid');
+      const narrationBox = document.getElementById('narrationBox');
+      const codeViewer = document.getElementById('codeViewer');
+      const varsGrid = document.getElementById('varsGrid');
+      const traceHead = document.getElementById('traceHead');
+      const traceBody = document.getElementById('traceBody');
+      const stepCounter = document.getElementById('stepCounter');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnAuto = document.getElementById('btnAuto');
+      const btnReset = document.getElementById('btnReset');
+      const speedRange = document.getElementById('speedRange');
+      const speedLabel = document.getElementById('speedLabel');
+
+      function getCountConditionText() {
+        const mode = countMode.value;
+        const k = parseInt(countK.value, 10) || 0;
+        switch (mode) {
+          case 'gt': return `v[i] > ${k}`;
+          case 'ge': return `v[i] >= ${k}`;
+          case 'lt': return `v[i] < ${k}`;
+          case 'le': return `v[i] <= ${k}`;
+          case 'eq': return `v[i] == ${k}`;
+          case 'even': return `v[i] % 2 == 0`;
+          case 'odd': return `v[i] % 2 != 0`;
+          default: return `v[i] > ${k}`;
+        }
+      }
+
+      function evaluateCountCondition(val) {
+        const mode = countMode.value;
+        const k = parseInt(countK.value, 10) || 0;
+        switch (mode) {
+          case 'gt': return val > k;
+          case 'ge': return val >= k;
+          case 'lt': return val < k;
+          case 'le': return val <= k;
+          case 'eq': return val === k;
+          case 'even': return val % 2 === 0;
+          case 'odd': return val % 2 !== 0;
+          default: return false;
+        }
+      }
+
+      function getCodeLines() {
+        const algo = algoSelect.value;
+        const N = parseInt(sizeSelect.value, 10);
+        const x = parseInt(searchTarget.value, 10) || 0;
+
+        if (algo === 'somma') {
+          return [
+            { num: 1, html: `<span class="type">int</span> N = <span class="num">${N}</span>;` },
+            { num: 2, html: `<span class="type">int</span> somma = <span class="num">0</span>; <span class="cmt">// accumulatore</span>` },
+            { num: 3, html: `<span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; N; i++) {` },
+            { num: 4, html: `    somma = somma + v[i];` },
+            { num: 5, html: `}` },
+            { num: 6, html: `cout &lt;&lt; <span class="str">"Somma: "</span> &lt;&lt; somma;` }
+          ];
+        }
+
+        if (algo === 'ricerca_flag') {
+          return [
+            { num: 1, html: `<span class="type">int</span> N = <span class="num">${N}</span>, x = <span class="num">${x}</span>, pos = <span class="num">-1</span>;` },
+            { num: 2, html: `<span class="type">bool</span> trovato = <span class="kw">false</span>;` },
+            { num: 3, html: `<span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; N &amp;&amp; !trovato; i++) {` },
+            { num: 4, html: `    <span class="kw">if</span> (v[i] == x) {` },
+            { num: 5, html: `        trovato = <span class="kw">true</span>;` },
+            { num: 6, html: `        pos = i;` },
+            { num: 7, html: `    }` },
+            { num: 8, html: `}` },
+            { num: 9, html: `<span class="kw">if</span> (trovato) cout &lt;&lt; <span class="str">"Trovato in pos "</span> &lt;&lt; pos;` }
+          ];
+        }
+
+        if (algo === 'ricerca_completa') {
+          return [
+            { num: 1, html: `<span class="type">int</span> N = <span class="num">${N}</span>, x = <span class="num">${x}</span>, pos = <span class="num">-1</span>;` },
+            { num: 2, html: `<span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; N; i++) {` },
+            { num: 3, html: `    <span class="kw">if</span> (v[i] == x) {` },
+            { num: 4, html: `        pos = i; <span class="cmt">// salva l'indice</span>` },
+            { num: 5, html: `    }` },
+            { num: 6, html: `}` },
+            { num: 7, html: `<span class="kw">if</span> (pos != <span class="num">-1</span>) cout &lt;&lt; <span class="str">"Indice: "</span> &lt;&lt; pos;` }
+          ];
+        }
+
+        const cond = getCountConditionText();
+        return [
+          { num: 1, html: `<span class="type">int</span> N = <span class="num">${N}</span>;` },
+          { num: 2, html: `<span class="type">int</span> conta = <span class="num">0</span>; <span class="cmt">// contatore</span>` },
+          { num: 3, html: `<span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; N; i++) {` },
+          { num: 4, html: `    <span class="kw">if</span> (${cond}) {` },
+          { num: 5, html: `        conta++;` },
+          { num: 6, html: `    }` },
+          { num: 7, html: `}` },
+          { num: 8, html: `cout &lt;&lt; <span class="str">"Elementi trovati: "</span> &lt;&lt; conta;` }
+        ];
+      }
+
+      function buildExecutionSteps() {
+        const algo = algoSelect.value;
+        const N = parseInt(sizeSelect.value, 10);
+        const list = [];
+
+        if (algo === 'somma') {
+          list.push({
+            line: 2, activeIdx: -1, cellStates: {},
+            vars: { N, i: '-', 'v[i]': '-', somma: 0 },
+            changed: ['somma'],
+            msg: 'Inizializziamo l’accumulatore somma = 0 prima di entrare nel ciclo.',
+            tone: 'info', trace: null
+          });
+
+          let somma = 0;
+          const matchedCells = {};
+
+          for (let i = 0; i < N; i++) {
+            list.push({
+              line: 3, activeIdx: i, cellStates: { ...matchedCells },
+              vars: { N, i, 'v[i]': arrayData[i], somma },
+              changed: ['i', 'v[i]'],
+              msg: `Iterazione i = ${i}: verifico i < ${N} (vero). Accedo a v[${i}] = ${arrayData[i]}.`,
+              tone: 'info', trace: null
+            });
+
+            const prevSomma = somma;
+            somma += arrayData[i];
+            matchedCells[i] = 'matched';
+
+            list.push({
+              line: 4, activeIdx: i, cellStates: { ...matchedCells },
+              vars: { N, i, 'v[i]': arrayData[i], somma },
+              changed: ['somma'],
+              msg: `Eseguo somma = ${prevSomma} + ${arrayData[i]} → nuovo valore somma = ${somma}.`,
+              tone: 'success',
+              trace: { i, vi: arrayData[i], op: `${prevSomma} + ${arrayData[i]}`, somma }
+            });
+          }
+
+          list.push({
+            line: 3, activeIdx: -1, cellStates: { ...matchedCells },
+            vars: { N, i: N, 'v[i]': '-', somma },
+            changed: ['i'],
+            msg: `Incremento i = ${N}: la condizione ${N} < ${N} è falsa. Il ciclo termina.`,
+            tone: 'info', trace: null
+          });
+
+          list.push({
+            line: 6, activeIdx: -1, cellStates: { ...matchedCells },
+            vars: { N, i: N, 'v[i]': '-', somma },
+            changed: [],
+            msg: `Risultato finale stampato a video: Somma = ${somma}.`,
+            tone: 'success', trace: null
+          });
+        } else if (algo === 'ricerca_flag') {
+          const x = parseInt(searchTarget.value, 10) || 0;
+          let trovato = false;
+          let pos = -1;
+          const cellStates = {};
+
+          list.push({
+            line: 2, activeIdx: -1, cellStates: {},
+            vars: { x, i: '-', 'v[i]': '-', trovato: 'false', pos: -1 },
+            changed: ['trovato', 'pos'],
+            msg: `Cerchiamo x = ${x}. Impostiamo trovato = false e pos = -1.`,
+            tone: 'info', trace: null
+          });
+
+          let i = 0;
+          for (; i < N && !trovato; i++) {
+            list.push({
+              line: 3, activeIdx: i, cellStates: { ...cellStates },
+              vars: { x, i, 'v[i]': arrayData[i], trovato: 'false', pos },
+              changed: ['i', 'v[i]'],
+              msg: `Controllo ciclo: i = ${i} < ${N} e !trovato è vero. Esamino v[${i}] = ${arrayData[i]}.`,
+              tone: 'info', trace: null
+            });
+
+            const isMatch = arrayData[i] === x;
+            list.push({
+              line: 4, activeIdx: i, cellStates: { ...cellStates },
+              vars: { x, i, 'v[i]': arrayData[i], trovato: 'false', pos },
+              changed: [],
+              msg: isMatch
+                ? `Confronto v[${i}] == ${x} (${arrayData[i]} == ${x}) → VERO!`
+                : `Confronto v[${i}] == ${x} (${arrayData[i]} == ${x}) → FALSO.`,
+              tone: isMatch ? 'success' : 'warning',
+              trace: { i, vi: arrayData[i], esito: isMatch ? 'VERO' : 'FALSO', trovato: isMatch ? 'true' : 'false', pos: isMatch ? i : pos }
+            });
+
+            if (isMatch) {
+              trovato = true;
+              pos = i;
+              cellStates[i] = 'matched';
+              list.push({
+                line: 5, activeIdx: i, cellStates: { ...cellStates },
+                vars: { x, i, 'v[i]': arrayData[i], trovato: 'true', pos },
+                changed: ['trovato', 'pos'],
+                msg: `Valore trovato! Imposto trovato = true e salvo l'indice pos = ${pos}.`,
+                tone: 'success', trace: null
+              });
+            } else {
+              cellStates[i] = 'not-matched';
+            }
+          }
+
+          list.push({
+            line: 3, activeIdx: -1, cellStates: { ...cellStates },
+            vars: { x, i, 'v[i]': '-', trovato: String(trovato), pos },
+            changed: ['i'],
+            msg: trovato
+              ? `Uscita anticipata dal ciclo: !trovato ora è falso (risparmiate ${N - i} iterazioni!).`
+              : `Ciclo terminato (i = ${N}): l'intero array è stato controllato senza trovare ${x}.`,
+            tone: trovato ? 'success' : 'warning', trace: null
+          });
+
+          list.push({
+            line: 9, activeIdx: -1, cellStates: { ...cellStates },
+            vars: { x, i, 'v[i]': '-', trovato: String(trovato), pos },
+            changed: [],
+            msg: trovato
+              ? `Output finale: Trovato in posizione pos = ${pos}.`
+              : `Output finale: Valore ${x} non presente nell'array (pos = -1).`,
+            tone: trovato ? 'success' : 'warning', trace: null
+          });
+        } else if (algo === 'ricerca_completa') {
+          const x = parseInt(searchTarget.value, 10) || 0;
+          let pos = -1;
+          const cellStates = {};
+
+          list.push({
+            line: 1, activeIdx: -1, cellStates: {},
+            vars: { x, i: '-', 'v[i]': '-', pos: -1 },
+            changed: ['pos'],
+            msg: `Inizializziamo x = ${x} e pos = -1 (valore sentinella). Il ciclo scorrerà tutti gli N elementi.`,
+            tone: 'info', trace: null
+          });
+
+          for (let i = 0; i < N; i++) {
+            list.push({
+              line: 2, activeIdx: i, cellStates: { ...cellStates },
+              vars: { x, i, 'v[i]': arrayData[i], pos },
+              changed: ['i', 'v[i]'],
+              msg: `Iterazione i = ${i}: leggo v[${i}] = ${arrayData[i]}.`,
+              tone: 'info', trace: null
+            });
+
+            const isMatch = arrayData[i] === x;
+            if (isMatch) {
+              pos = i;
+              cellStates[i] = 'matched';
+            } else {
+              cellStates[i] = 'not-matched';
+            }
+
+            list.push({
+              line: isMatch ? 4 : 3, activeIdx: i, cellStates: { ...cellStates },
+              vars: { x, i, 'v[i]': arrayData[i], pos },
+              changed: isMatch ? ['pos'] : [],
+              msg: isMatch
+                ? `v[${i}] == ${x} è VERO! Aggiorno pos = ${pos} e proseguo il ciclo.`
+                : `v[${i}] == ${x} è FALSO. pos resta ${pos}.`,
+              tone: isMatch ? 'success' : 'warning',
+              trace: { i, vi: arrayData[i], esito: isMatch ? 'VERO' : 'FALSO', pos }
+            });
+          }
+
+          list.push({
+            line: 7, activeIdx: -1, cellStates: { ...cellStates },
+            vars: { x, i: N, 'v[i]': '-', pos },
+            changed: [],
+            msg: pos !== -1
+              ? `Fine ciclo: ultima occorrenza trovata all'indice pos = ${pos}.`
+              : `Fine ciclo: pos è rimasto -1, valore ${x} assente.`,
+            tone: pos !== -1 ? 'success' : 'warning', trace: null
+          });
+        } else {
+          const cond = getCountConditionText();
+          let conta = 0;
+          const cellStates = {};
+
+          list.push({
+            line: 2, activeIdx: -1, cellStates: {},
+            vars: { N, i: '-', 'v[i]': '-', conta: 0 },
+            changed: ['conta'],
+            msg: `Inizializziamo il contatore conta = 0. Criterio scelto: ${cond}.`,
+            tone: 'info', trace: null
+          });
+
+          for (let i = 0; i < N; i++) {
+            list.push({
+              line: 3, activeIdx: i, cellStates: { ...cellStates },
+              vars: { N, i, 'v[i]': arrayData[i], conta },
+              changed: ['i', 'v[i]'],
+              msg: `Iterazione i = ${i}: verifico l'elemento v[${i}] = ${arrayData[i]}.`,
+              tone: 'info', trace: null
+            });
+
+            const ok = evaluateCountCondition(arrayData[i]);
+            if (ok) {
+              conta++;
+              cellStates[i] = 'matched';
+            } else {
+              cellStates[i] = 'not-matched';
+            }
+
+            list.push({
+              line: ok ? 5 : 4, activeIdx: i, cellStates: { ...cellStates },
+              vars: { N, i, 'v[i]': arrayData[i], conta },
+              changed: ok ? ['conta'] : [],
+              msg: ok
+                ? `Condizione (${cond}) VERA per ${arrayData[i]} → incremento conta++ (conta = ${conta}).`
+                : `Condizione (${cond}) FALSA per ${arrayData[i]} → conta resta ${conta}.`,
+              tone: ok ? 'success' : 'warning',
+              trace: { i, vi: arrayData[i], cond: ok ? 'VERA' : 'FALSA', conta }
+            });
+          }
+
+          list.push({
+            line: 8, activeIdx: -1, cellStates: { ...cellStates },
+            vars: { N, i: N, 'v[i]': '-', conta },
+            changed: [],
+            msg: `Ciclo concluso: gli elementi che soddisfano (${cond}) sono ${conta}.`,
+            tone: 'success', trace: null
+          });
+        }
+
+        return list;
+      }
+
+      /* =========================================================
+         3. RENDERING
+      ========================================================= */
+      function renderCode(activeLine) {
+        const lines = getCodeLines();
+        codeViewer.innerHTML = lines
+          .map((l) => {
+            const isCurr = l.num === activeLine ? ' current' : '';
+            return `<div class="code-line${isCurr}"><span class="line-num">${l.num}</span><span>${l.html}</span></div>`;
+          })
+          .join('');
+      }
+
+      function renderArray(step) {
+        const N = parseInt(sizeSelect.value, 10);
+        const isEditingAllowed = currentStepIdx === 0;
+        let html = '';
+
+        for (let idx = 0; idx < MAX_CAP; idx++) {
+          const isInactive = idx >= N;
+          const isActive = step && step.activeIdx === idx;
+          const extraState = step && step.cellStates[idx] ? ' ' + step.cellStates[idx] : '';
+          const addrHex = '0x10' + (idx * 4).toString(16).toUpperCase().padStart(2, '0');
+
+          html += `
+            <div class="array-cell${isInactive ? ' inactive' : ''}${isActive ? ' active' : ''}${extraState}">
+              <span class="pointer-badge">i = ${idx}</span>
+              <span class="cell-index">v[${idx}]</span>
+              <input
+                type="number"
+                class="cell-input"
+                data-idx="${idx}"
+                value="${arrayData[idx]}"
+                min="-999"
+                max="999"
+                ${!isEditingAllowed || isInactive ? 'disabled' : ''}
+                aria-label="Valore elemento v[${idx}]"
+              >
+              <span class="cell-addr">${addrHex}</span>
+            </div>
+          `;
+        }
+
+        arrayGrid.innerHTML = html;
+
+        if (isEditingAllowed) {
+          arrayGrid.querySelectorAll('.cell-input').forEach((inp) => {
+            inp.addEventListener('change', (e) => {
+              const i = parseInt(e.target.dataset.idx, 10);
+              const val = parseInt(e.target.value, 10);
+              arrayData[i] = Number.isNaN(val) ? 0 : val;
+              e.target.value = arrayData[i];
+              rebuildAll();
+            });
+          });
+        }
+      }
+
+      function renderVariables(step) {
+        const vars = step.vars;
+        const changedSet = new Set(step.changed || []);
+        varsGrid.innerHTML = Object.entries(vars)
+          .map(([k, v]) => {
+            const cls = changedSet.has(k) ? 'var-box changed' : 'var-box';
+            return `<div class="${cls}"><span class="var-name">${k}</span><span class="var-val">${v}</span></div>`;
+          })
+          .join('');
+      }
+
+      function renderTraceTable() {
+        const algo = algoSelect.value;
+        if (algo === 'somma') {
+          traceHead.innerHTML = '<tr><th>i</th><th>v[i]</th><th>Operazione</th><th>somma</th></tr>';
+        } else if (algo === 'ricerca_flag') {
+          traceHead.innerHTML = '<tr><th>i</th><th>v[i]</th><th>v[i]==x</th><th>trovato</th><th>pos</th></tr>';
+        } else if (algo === 'ricerca_completa') {
+          traceHead.innerHTML = '<tr><th>i</th><th>v[i]</th><th>v[i]==x</th><th>pos</th></tr>';
+        } else {
+          traceHead.innerHTML = '<tr><th>i</th><th>v[i]</th><th>Criterio</th><th>conta</th></tr>';
+        }
+
+        const rows = [];
+        for (let s = 0; s <= currentStepIdx; s++) {
+          if (steps[s] && steps[s].trace) {
+            rows.push(steps[s].trace);
+          }
+        }
+
+        if (rows.length === 0) {
+          traceBody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);font-family:var(--font-sans);">Nessuna iterazione ancora eseguita</td></tr>';
+          return;
+        }
+
+        traceBody.innerHTML = rows
+          .map((r, idx) => {
+            const isLast = idx === rows.length - 1 ? ' class="latest-row"' : '';
+            if (algo === 'somma') {
+              return `<tr${isLast}><td>${r.i}</td><td>${r.vi}</td><td>${r.op}</td><td>${r.somma}</td></tr>`;
+            } else if (algo === 'ricerca_flag') {
+              return `<tr${isLast}><td>${r.i}</td><td>${r.vi}</td><td>${r.esito}</td><td>${r.trovato}</td><td>${r.pos}</td></tr>`;
+            } else if (algo === 'ricerca_completa') {
+              return `<tr${isLast}><td>${r.i}</td><td>${r.vi}</td><td>${r.esito}</td><td>${r.pos}</td></tr>`;
+            } else {
+              return `<tr${isLast}><td>${r.i}</td><td>${r.vi}</td><td>${r.cond}</td><td>${r.conta}</td></tr>`;
+            }
+          })
+          .join('');
+      }
+
+      function renderCurrentStep() {
+        const step = steps[currentStepIdx];
+        if (!step) return;
+
+        renderArray(step);
+        renderCode(step.line);
+        renderVariables(step);
+        renderTraceTable();
+
+        narrationBox.textContent = step.msg;
+        narrationBox.className = 'narration-box' + (step.tone === 'success' ? ' success' : step.tone === 'warning' ? ' warning' : '');
+        stepCounter.textContent = `Passo ${currentStepIdx} / ${steps.length - 1}`;
+
+        btnPrev.disabled = currentStepIdx === 0;
+        btnNext.disabled = currentStepIdx >= steps.length - 1;
+
+        if (currentStepIdx >= steps.length - 1) {
+          stopAutoPlay();
+        }
+      }
+
+      function stopAutoPlay() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+        btnAuto.textContent = 'Avvia Tutto';
+      }
+
+      function rebuildAll() {
+        stopAutoPlay();
+        const algo = algoSelect.value;
+        paramSearchGroup.style.display = algo.startsWith('ricerca') ? 'flex' : 'none';
+        paramCountGroup.style.display = algo === 'conteggio' ? 'flex' : 'none';
+        countK.style.display = (countMode.value === 'even' || countMode.value === 'odd') ? 'none' : 'inline-block';
+
+        steps = buildExecutionSteps();
+        currentStepIdx = 0;
+        renderCurrentStep();
+      }
+
+      btnNext.addEventListener('click', () => {
+        if (currentStepIdx < steps.length - 1) {
+          currentStepIdx++;
+          renderCurrentStep();
+        }
+      });
+
+      btnPrev.addEventListener('click', () => {
+        stopAutoPlay();
+        if (currentStepIdx > 0) {
+          currentStepIdx--;
+          renderCurrentStep();
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        stopAutoPlay();
+        currentStepIdx = 0;
+        renderCurrentStep();
+      });
+
+      btnAuto.addEventListener('click', () => {
+        if (autoTimer) {
+          stopAutoPlay();
+          return;
+        }
+        if (currentStepIdx >= steps.length - 1) {
+          currentStepIdx = 0;
+          renderCurrentStep();
+        }
+        btnAuto.textContent = 'Pausa';
+        const delay = parseInt(speedRange.value, 10);
+        autoTimer = setInterval(() => {
+          if (currentStepIdx < steps.length - 1) {
+            currentStepIdx++;
+            renderCurrentStep();
+          } else {
+            stopAutoPlay();
+          }
+        }, delay);
+      });
+
+      speedRange.addEventListener('input', () => {
+        const ms = parseInt(speedRange.value, 10);
+        speedLabel.textContent = (ms / 1000).toFixed(2) + 's';
+        if (autoTimer) {
+          stopAutoPlay();
+          btnAuto.click();
+        }
+      });
+
+      document.getElementById('btnRandom').addEventListener('click', () => {
+        arrayData = Array.from({ length: MAX_CAP }, () => Math.floor(Math.random() * 45) + 1);
+        rebuildAll();
+      });
+
+      document.getElementById('btnPreset').addEventListener('click', () => {
+        arrayData = [12, 8, 27, 4, 19, 30, 15, 6, 42, 11];
+        rebuildAll();
+      });
+
+      algoSelect.addEventListener('change', rebuildAll);
+      sizeSelect.addEventListener('change', rebuildAll);
+      searchTarget.addEventListener('change', rebuildAll);
+      countMode.addEventListener('change', rebuildAll);
+      countK.addEventListener('change', rebuildAll);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.key === 'ArrowRight') btnNext.click();
+        if (e.key === 'ArrowLeft') btnPrev.click();
+      });
+
+      rebuildAll();
+    })();
+  </script>
+</body>
+</html>
